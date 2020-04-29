@@ -1,6 +1,6 @@
 ## Submitting Pull Requests
 
-If you would like to make some contributions to add DragonPHY, thank you!  Here's the process to get them added to the repo.
+If you would like to make some contributions to add DragonPHY, thank you!  Here's the process to get your contributions added to the repo.
 
 1. If you're not already on your own branch, create one with the following command.  This will create a new branch and switch to it.
 ```shell
