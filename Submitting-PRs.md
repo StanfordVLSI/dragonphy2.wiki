@@ -21,10 +21,13 @@ git push --set-upstream origin name_of_your_branch
 8. If the error is not immediately obvious, it is usually better to debug tests locally.  For that we have a separate [instructions page](https://github.com/StanfordVLSI/dragonphy2/wiki/Running-Tests).
 9. When all the tests are passing, there is still one other potential problem -- the branch may be out of date.  This means that there were changes pushed to the ``master`` branch that are not included in your branch.  To resolve this, do the following:
 ```shell
+# get the latest version of the master branch
 > git fetch
 > git checkout master
 > git pull origin master
+# then switch back to your branch
 > git checkout name_of_your_branch
+# merge changes from master into your branch
 > git merge master
 # fix merge conflicts and use "git add" to add back files once the conflicts are fixed
 > git commit -m "fix merge conflicts"
