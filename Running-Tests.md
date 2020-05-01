@@ -32,7 +32,7 @@ export PATH="$GENESIS_HOME/gui/bin:$PATH"
 /bin/rm -rf $GENESIS_HOME/PerlLibs/ExtrasForOldPerlDistributions/Compress
 
 # install DaVE
-git clone https://github.com/StanfordVLSI/DaVE.git
+git clone --single-branch --branch pwl_cos https://github.com/StanfordVLSI/DaVE.git
 export mLINGUA_DIR=`realpath DaVE/mLingua`
 ```
 6. Install the DragonPHY package itself:
@@ -41,7 +41,9 @@ pip install -e .
 ```
 7. Build the chip design (things like the JTAG register map...).
 ```shell
+python make.py --view asic
 python make.py --view fpga
+python make.py --view cpu
 ```
 8. Install dependencies for testing:
 ```shell
