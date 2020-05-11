@@ -20,7 +20,6 @@ Here's how to run synthesis and PnR on the Stanford infrastructure:
 4. If you are targeting ``FREEPDK45``:
 ```shell
 > export DRAGONPHY_PROCESS=FREEPDK45
-> export FREEPDK45=/cad/freepdk/FreePDK45
 ```
 5. Set up the CAD environment (assumes that you're using bash; steps copied from ``.buildkite/pipeline.yml``):
 ```shell
