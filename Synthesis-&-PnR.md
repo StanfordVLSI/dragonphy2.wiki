@@ -1,6 +1,6 @@
 Here's how to run synthesis and PnR on the Stanford infrastructure:
 
-1. Make sure that ``pip``/``python`` refer to a Python 3.7+ install, and check that you have cloned the DragonPHY repo and ``pip`` installed it along with Genesis2 (see wiki page on running tests for more information).
+1. Make sure that ``pip``/``python`` refer to a Python 3.7+ install, and check that you have cloned the DragonPHY repo and ``pip`` installed it along with Genesis2 (see [wiki page on running tests](https://github.com/StanfordVLSI/dragonphy2/wiki/Running-Tests) for more information).
 2. Install **mflowgen** somewhere convenient:
 ```shell
 > git clone https://github.com/cornell-brg/mflowgen.git
@@ -9,7 +9,7 @@ Here's how to run synthesis and PnR on the Stanford infrastructure:
 > pip install -e .
 > cd ..
 ```
-3. If you are targeting ``TSMC16`` (will need to be on a machine with TSMC permissions to run this)
+3. If you are targeting ``TSMC16`` (will need to be on a machine with TSMC permissions to clone the repo shown)
 ```shell
 > export DRAGONPHY_PROCESS=TSMC16
 > cd $MFLOWGEN_HOME
