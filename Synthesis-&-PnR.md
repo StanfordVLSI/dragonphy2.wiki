@@ -1,1 +1,49 @@
-a
+Here's how to run synthesis and PnR on the Stanford infrastructure:
+
+1. Make sure that ``pip``/``python`` refer to a Python 3.7+ install, and check that you have cloned the DragonPHY repo and ``pip`` installed it along with Genesis2 (see wiki page on running tests for more information).
+2. Install **mflowgen** somewhere convenient:
+```shell
+> git clone https://github.com/cornell-brg/mflowgen.git
+> export MFLOWGEN_HOME=`realpath mflowgen`
+> cd mflowgen
+> pip install -e .
+> cd ..
+```
+3. If you are targeting ``TSMC16`` (will need to be on a machine with TSMC permissions to run this)
+```shell
+> export DRAGONPHY_PROCESS=TSMC16
+> cd $MFLOWGEN_HOME
+> mkdir -p adks
+> cd adks
+> git clone http://gitlab.r7arm-aha.localdomain/alexcarsello/tsmc16-adk.git tsmc16
+```
+4. If you are targeting ``FREEPDK45``:
+```shell
+> export DRAGONPHY_PROCESS=FREEPDK45
+> export FREEPDK45=/cad/freepdk/FreePDK45
+```
+5. Set up the CAD environment (assumes that you're using bash; steps copied from ``.buildkite/pipeline.yml``):
+```shell
+> module load base xcelium lc pts syn/latest genus innovus/19.10.000 icadv/12.30.712 calibre/2019.1
+> export BUILD_VIEW=asic
+```
+6. ``cd`` to the DragonPHY top-level directory and build the chip design (things like the JTAG register map...).  (TODO: is it actually necessary to build ``fpga`` and ``cpu`` targets for synthesis and PnR?)
+```shell
+> python make.py --view asic
+> python make.py --view fpga
+> python make.py --view cpu
+```
+7. Make a directory for running **mflowgen** and ``cd`` into it:
+```shell
+> cd build
+> mkdir -p mflowgen
+> cd mflowgen
+```
+8. Set up **mflowgen** targets
+```shell
+> mflowgen run --design ../../designs/dragonphy_top/
+```
+9. Run synthesis:
+```shell
+> make synopsys-dc-synthesis
+```
