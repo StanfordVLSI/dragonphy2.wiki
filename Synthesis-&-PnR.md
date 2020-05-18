@@ -46,3 +46,6 @@ Here's how to run synthesis and PnR on the Stanford infrastructure:
 ```shell
 > make synopsys-dc-synthesis
 ```
+10. Check out the results:
+  * Summary is in ``*-synopsys-dc-synthesis/reports/*.mapped.qor.rpt``.  Make sure that there are no setup or hold time violations.  Also check that there are no transition time violations.  There may be small violations of max capacitance or max fanout.
+  * Review the violations of constraints: ``*-synopsys-dc-synthesis/reports/*.mapped.constraints.violators.rpt``.  For the max capacitance and fanout violations, make sure that these violations are small.  If there are any setup or hold time violations, they will be explained in detail here.
