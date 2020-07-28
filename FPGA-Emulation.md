@@ -66,12 +66,19 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 
 If you want to change JTAG reads/writes, then you can copy the ``test_6`` function definition from ``test*.py`` into your own file, and edit from there.  You'll notice that the interaction between the emulator and host computer takes place by sending ASCII commands over the USB UART link, mostly to read and write JTAG registers as in CPU-based tests.  In writing your own tests, you don't necessarily have to use ``pytest`` unless you want your test to be used in the regression suite.
 
+One of the other things you might want to do in emulation is to set the channel dynamics to something other than an exponential step response.  As a first pass, you can try editing the definition of ``chan_func``, which is just a regular Python function.  You can see that the coefficients needed to represent ``chan_func`` are computed after that point and uploaded to the emulator.  If you want to experiment further with the channel dynamics, you may need to update some of the parameters in ``config/fpga/chan.yml`` (low-level architecture) or ``config/fpga/analog_slice_cfg.yml`` (high-level architecture).  The properties ``func_*`` refer to the representation of the channel step response:
+1. ``func_order``: ``0`` means piecewise-constant, ``1`` means piecewise-linear, ``2`` means piecewise-quadratic, etc.
+2. ``func_numel``: number of piecewise polynomial segments in the function
+3. ``func_domain``: domain of the step response function.  If you need a longer step response, you can increase the second number (but may want to increase ``func_numel`` in order to keep the step size constant)
+4. ``func_widths``: Widths of the coefficients used in lookup tables for piecewise-polynomial coefficients.  The first entry is for the offset, the second entry is for the slope, etc.
+5. ``func_exps``: Similar to ``func_widths``, but for the exponents of fixed-point formats.
+
 Creating your own test stimulus in Python is likely sufficient for many emulation use cases, but there may be times where you want to change something in the emulator hardware or firmware.  To do that, it's recommended to copy the ``emu`` or ``emu_macro`` folder as a starting point (depending on whether you want to use the low-level or high-level architecture).  You can then make these kinds of changes:
 1. Be able to probe different signals using the ILA: edit ``simctrl.yaml`` in the ``digital_probes`` section.  This will require you to rebuild the emulator starting from step 3 (i.e., ``test_3``, then ``test_4``, then ``test_5``, then ``test_6``).
 2. Add functions to the ARM core firmware: edit ``main.c``.  You'll see that this code consists of the UART interpreter that the Python code on the host computer is interacting with.  You might want to add some higher-level features to the firmware that can be invoked over UART as a method for speeding up emulation.  This requires rebuilding the emulator from step 4.
-3. Add more signals that can be read/written by the ARM core: edit ``simctrl.yaml`` in the 
+3. Add more signals that can be read/written by the ARM core: edit ``simctrl.yaml`` in the ``digital_ctrl_inputs`` or ``digital_ctrl_outputs`` sections.  This requires rebuilding the emulator starting from step 3.  If you want to test out the changes with sanity check simulation (``test_2``), then you'll need to wire up the additional control signals in ``sim_ctrl.sv``.
 
-Since we already have two working emulation examples, it's recommended to use one of those as a starting point.  You can copy the ``emu`` or ``emu_macro`` folder to a convenient spot and then start modifying the code.  Most likely, this folder should go outside of the ``tests`` folder (unless you want the code you're working on to be included in regression testing).
+## Future work
 
-Here are some possible changes that you might want to make:
-1. Update the JTAG reads/writes: For this, you only need to edit ``test*.py`` in the ``test_6`` function definition.  In fact, if that is the If you're developing your own experiment
+1. There is a bunch of duplicated code in ``test_emu.py`` and ``test_emu_macro.py`` related to UART commands sent to the ARM core.  This code should probably be pulled into a common controller.
+2. ``--ffe_length`` and ``--emu_clk_freq`` should be determined automatically in ``test_6`` to avoid duplication of information and generally make it easier.
