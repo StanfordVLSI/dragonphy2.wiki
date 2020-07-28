@@ -3,8 +3,14 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 ## Instructions
 
 1. Install Vivado if you haven't already.  (Instructions [here](https://git.io/install_vivado_2020_1))
-2. Install ``TAP_CORE_LOC``
-3. Install ``DW_TAP``
+2. Set the environment variable ``TAP_CORE_LOC`` to point to the EDIF file for the TAP core.  (Some information on how to generate that with Synplify Premier is [here](https://gist.github.com/sgherbst/dbb9dfcd01afe0b187ee7263e0bd29d8).  It should only be necessary to do this once.)
+```shell
+> export TAP_CORE_LOC=PATH_TO_TAP_EDIF
+```
+3. Set the environment variable ``DW_TAP`` to point to ``/cad/synopsys/syn/L-2016.03-SP5-5/dw/sim_ver/DW_tap.v`` (or a local copy of that file)
+```shell
+> export DW_TAP=PATH_TO_DW_TAP
+```
 4. Switch to the ``master`` branch of DragonPHY and make sure it is up-to-date.
 5. If you are using the ZCU106 board, open ``setup.py`` and update the ``anasymod`` version to ``0.3.3``, which adds support for that board.
 6. Make sure that your emulation dependencies are up-to-date.  (Run in the top-level of the DragonPHY repository)
