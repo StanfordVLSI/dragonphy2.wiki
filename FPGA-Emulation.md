@@ -1,4 +1,4 @@
-This page is about emulating the DragonPHY design on an FPGA.  These instructions are followed by some comments about writing your own tests.
+This page is about emulating the DragonPHY design on an FPGA.  The first section consists of instructions to replicate the emulator that is run as part of the regression testing setup.  Subsequent sections talk about writing your own tests and possible future areas for work.
 
 ## Instructions
 
@@ -59,4 +59,19 @@ This page is about emulating the DragonPHY design on an FPGA.  These instruction
     2. ``jitter_rms``: RMS jitter of the ADC sampling times, in seconds.  Default value is ``0``; our design can tolerate up to about ``2.6e-12`` with other settings at their defaults.
     3. ``noise_rms``: RMS noise added to voltages sampled by ADC, in volts.  Default value is ``0``; our design can tolerate up to about ``56e-3`` with other settings at their defaults.
     4. ``chan_tau``: Time constant of the channel, assuming a simple first-order exponent step response.  Default value is ``25e-12``; our design can tolerate up to about ``217e-12`` with other settings at their defaults.  The emulator can be configured at runtime with a non-exponential step response, but this currently has to be done in Python, rather than through the command line.
-    5. ``chan_delay``: Time delay of the channel (i.e., time when the channel step response becomes non-zero).  Default value is ``31.25e-12``, which is ``0.5 UI``.  If you decrease the 
+    5. ``chan_delay``: Time delay of the channel (i.e., time when the channel step response becomes non-zero).  Default value is ``31.25e-12``, which is ``0.5 UI``.  If you decrease ``chan_delay`` towards ``0``, the PI control codes should decrease; if you increase it towards ``62.5e-12``, then the codes should increase.
+16. Sometimes it is useful to look at waveforms captured from the FPGA's Integrated Logic Analyzer (ILA).  To do that, launch Vivado, open ``build/fpga/prj/prj.xpr``, and then open the Hardware Manager.  Connect to the FPGA but do not reprogram it, since that will restart the emulator.  You can then select signals for probing and set triggering options using the ILA window.
+
+## Writing your own tests
+
+If you want to change JTAG reads/writes, then you can copy the ``test_6`` function definition from ``test*.py`` into your own file, and edit from there.  You'll notice that the interaction between the emulator and host computer takes place by sending ASCII commands over the USB UART link, mostly to read and write JTAG registers as in CPU-based tests.  In writing your own tests, you don't necessarily have to use ``pytest`` unless you want your test to be used in the regression suite.
+
+Creating your own test stimulus in Python is likely sufficient for many emulation use cases, but there may be times where you want to change something in the emulator hardware or firmware.  To do that, it's recommended to copy the ``emu`` or ``emu_macro`` folder as a starting point (depending on whether you want to use the low-level or high-level architecture).  You can then make these kinds of changes:
+1. Be able to probe different signals using the ILA: edit ``simctrl.yaml`` in the ``digital_probes`` section.  This will require you to rebuild the emulator starting from step 3 (i.e., ``test_3``, then ``test_4``, then ``test_5``, then ``test_6``).
+2. Add functions to the ARM core firmware: edit ``main.c``.  You'll see that this code consists of the UART interpreter that the Python code on the host computer is interacting with.  You might want to add some higher-level features to the firmware that can be invoked over UART as a method for speeding up emulation.  This requires rebuilding the emulator from step 4.
+3. Add more signals that can be read/written by the ARM core: edit ``simctrl.yaml`` in the 
+
+Since we already have two working emulation examples, it's recommended to use one of those as a starting point.  You can copy the ``emu`` or ``emu_macro`` folder to a convenient spot and then start modifying the code.  Most likely, this folder should go outside of the ``tests`` folder (unless you want the code you're working on to be included in regression testing).
+
+Here are some possible changes that you might want to make:
+1. Update the JTAG reads/writes: For this, you only need to edit ``test*.py`` in the ``test_6`` function definition.  In fact, if that is the If you're developing your own experiment
