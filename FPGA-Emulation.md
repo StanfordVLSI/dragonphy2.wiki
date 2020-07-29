@@ -8,7 +8,7 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 ```shell
 > export TAP_CORE_LOC=PATH_TO_TAP_EDIF
 ```
-4. Set the environment variable ``DW_TAP`` to point to ``/cad/synopsys/syn/L-2016.03-SP5-5/dw/sim_ver/DW_tap.v`` (or a local copy of that file).  This is only needed for running a sanity check simulation (``test_2``); it is not used for building the emulator bitstream.
+4. Set the environment variable ``DW_TAP`` to point to ``/cad/synopsys/syn/L-2016.03-SP5-5/dw/sim_ver/DW_tap.v`` (you may need to make a local copy of that file).  This is only needed for running a sanity check simulation (``test_2``); it is not used for building the emulator bitstream.
 ```shell
 > export DW_TAP=PATH_TO_DW_TAP
 ```
