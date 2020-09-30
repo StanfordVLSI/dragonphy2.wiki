@@ -41,8 +41,6 @@ pip install -e .
 ```
 7. Build the chip design (things like the JTAG register map...).
 ```shell
-python make.py --view asic
-python make.py --view fpga
 python make.py --view cpu
 ```
 8. Install dependencies for testing:
@@ -51,7 +49,7 @@ pip install pytest
 ```
 9. Run all tests.
 ```shell
-pytest tests -s
+pytest tests/other_tests tests/cpu_block_tests tests/cpu_system_tests -s
 ```
 10. If you want to run a specific test, you can do something like this:
 ```shell
