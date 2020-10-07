@@ -1,6 +1,6 @@
-# DragonPHY2 file structure
+# DragonPHY file structure
 
-We have adopted some standards for where files are placed to make it easier to manage the project.  At the top level of the **dragonphy2** repo, we have the following directories:
+We have adopted some standards for where files are placed to make it easier to manage the project.  At the top level of the **dragonphy** repo, we have the following directories:
 
 * ``build``: This folder is not committed to the git repo, but output products from generator scripts go here.
 * ``config``: Put YAML files here representing the system configuration (number of ADCs, format of certain fixed-point numbers, etc.)
