@@ -2,8 +2,8 @@ Here's how to run regression tests on the Stanford infrastructure:
 1. Install the "Miniconda Linux 64-bit" if you don't have it already (link [here](https://docs.conda.io/en/latest/miniconda.html))
 2. Create and activate a conda environment for dragonphy:
 ```shell
-conda create -n dragonphy2 python=3.7
-conda activate dragonphy2
+conda create -n dragonphy python=3.7
+conda activate dragonphy
 ```
 3. Upgrade pip to get rid of an annoying warning:
 ```shell
