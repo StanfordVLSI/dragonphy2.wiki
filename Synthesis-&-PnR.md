@@ -26,8 +26,9 @@ Here's how to run synthesis and PnR on the Stanford infrastructure:
 > module load base xcelium lc pts syn/latest genus innovus/19.10.000 icadv/12.30.712 calibre/2019.1
 > export BUILD_VIEW=asic
 ```
-6. ``cd`` to the DragonPHY top-level directory and build the chip design (things like the JTAG register map...).  (TODO: is it actually necessary to build ``fpga`` and ``cpu`` targets for synthesis and PnR?)
+6. ``cd`` to the DragonPHY top-level directory and build the chip design (things like the JTAG register map...).  If you already ran this before, the safest thing (to make sure that you're really re-running from scratch), is to remove the ``build`` directory, if it already exists.
 ```shell
+> rm -rf build  # make sure that there isn't anything that you want to keep in there!
 > python make.py --view asic
 ```
 7. Make a directory for running **mflowgen** and ``cd`` into it:
