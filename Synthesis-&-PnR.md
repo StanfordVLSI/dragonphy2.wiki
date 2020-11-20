@@ -29,8 +29,6 @@ Here's how to run synthesis and PnR on the Stanford infrastructure:
 6. ``cd`` to the DragonPHY top-level directory and build the chip design (things like the JTAG register map...).  (TODO: is it actually necessary to build ``fpga`` and ``cpu`` targets for synthesis and PnR?)
 ```shell
 > python make.py --view asic
-> python make.py --view fpga
-> python make.py --view cpu
 ```
 7. Make a directory for running **mflowgen** and ``cd`` into it:
 ```shell
