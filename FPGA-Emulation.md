@@ -40,32 +40,24 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 ```shell
 > vivado &
 ```
-12. Assuming that looks OK, build the firmware that will be loaded onto the FPGA ARM core.  This normally takes 1-3 minutes.
+12. At this point it is time to plug in the FPGA board:
+    1. Connect power to the FPGA board (board-dependent; check the user manual for the board if you're not sure).  There is often a power switch that has to be flipped, too.
+    2. Connect ``USB JTAG`` and ``USB UART`` to the host computer.  For ``ZCU106``, the connector locations are shown [here](https://www.xilinx.com/products/boards-and-kits/zcu106/_jcr_content/root/parsys/xilinxtabs2/childParsys-hardware/xilinximage.img.jpg/1519858174573.jpg).
+13. Now program the FPGA board and run the emulation:
 ```shell
 > pytest -s -k test_4
 ```
-13. At this point it is time to plug in the FPGA board:
-    1. Connect power to the FPGA board (board-dependent; check the user manual for the board if you're not sure).  There is often a power switch that has to be flipped, too.
-    2. Connect ``USB JTAG`` and ``USB UART`` to the host computer.  For ``ZCU106``, the connector locations are shown [here](https://www.xilinx.com/products/boards-and-kits/zcu106/_jcr_content/root/parsys/xilinxtabs2/childParsys-hardware/xilinximage.img.jpg/1519858174573.jpg).
-14. Now program the FPGA board:
-```shell
-> pytest -s -k test_5
-```
-15. Finally, run the emulation.
-```shell
-> pytest -s -k test_6
-```
-16. If that looks good, there are various additional arguments that can be passed to ``test_6``:
+14. If that looks good, there are various additional arguments that can be passed to ``test_4``:
     1. ``--prbs_test_dur``: Duration of the PRBS test, in seconds.  Default value is 10 seconds, which is 50 Mb for the low-level architecture, or 800 Mb for the high-level architecture.
     2. ``--jitter_rms``: RMS jitter of the ADC sampling times, in seconds.  Default value is ``0``; our design can tolerate up to about ``2.6e-12`` with other settings at their defaults.
     3. ``--noise_rms``: RMS noise added to voltages sampled by ADC, in volts.  Default value is ``0``; our design can tolerate up to about ``56e-3`` with other settings at their defaults.
     4. ``--chan_tau``: Time constant of the channel, assuming a simple first-order exponent step response.  Default value is ``25e-12``; our design can tolerate up to about ``217e-12`` with other settings at their defaults.  The emulator can be configured at runtime with a non-exponential step response, but this currently has to be done in Python, rather than through the command line.
     5. ``--chan_delay``: Time delay of the channel (i.e., time when the channel step response becomes non-zero).  Default value is ``31.25e-12``, which is ``0.5 UI``.  If you decrease ``chan_delay`` towards ``0``, the PI control codes should decrease; if you increase it towards ``62.5e-12``, then the codes should increase.
-17. Sometimes it is useful to look at waveforms captured from the FPGA's Integrated Logic Analyzer (ILA).  To do that, launch Vivado, open ``build/fpga/prj/prj.xpr``, and then open the Hardware Manager.  Connect to the FPGA but do not reprogram it, since that will restart the emulator.  You can then select signals for probing and set triggering options using the ILA window.
+15. Sometimes it is useful to look at waveforms captured from the FPGA's Integrated Logic Analyzer (ILA).  To do that, launch Vivado, open ``build/fpga/prj/prj.xpr``, and then open the Hardware Manager.  Connect to the FPGA but do not reprogram it, since that will restart the emulator.  You can then select signals for probing and set triggering options using the ILA window.
 
 ## Writing your own tests
 
-If you want to change JTAG reads/writes, then you can copy the ``test_6`` function definition from ``test*.py`` into your own file, and edit from there.  You'll notice that the interaction between the emulator and host computer takes place by sending ASCII commands over the USB UART link, mostly to read and write JTAG registers as in CPU-based tests.  In writing your own tests, you don't necessarily have to use ``pytest`` unless you want your test to be used in the regression suite.
+If you want to change JTAG reads/writes, then you can copy the ``test_4`` function definition from ``test*.py`` into your own file, and edit from there.  You'll notice that the interaction between the emulator and host computer takes place by sending ASCII commands over the USB UART link, mostly to read and write JTAG registers as in CPU-based tests.  In writing your own tests, you don't necessarily have to use ``pytest`` unless you want your test to be used in the regression suite.
 
 One of the other things you might want to do in emulation is to set the channel dynamics to something other than an exponential step response.  As a first pass, you can try editing the definition of ``chan_func``, which is just a regular Python function.  You can see that the coefficients needed to represent ``chan_func`` are computed after that point and uploaded to the emulator.  If you want to experiment further with the channel dynamics, you may need to update some of the parameters in ``config/fpga/chan.yml`` (low-level architecture) or ``config/fpga/analog_slice_cfg.yml`` (high-level architecture).  The properties ``func_*`` refer to the representation of the channel step response:
 1. ``func_order``: ``0`` means piecewise-constant, ``1`` means piecewise-linear, ``2`` means piecewise-quadratic, etc.
@@ -78,7 +70,7 @@ One of the other things you might want to do in emulation is to set the channel 
 ```
 
 Creating your own test stimulus in Python is likely sufficient for many emulation use cases, but there may be times where you want to change something in the emulator hardware or firmware.  To do that, it's recommended to copy the ``emu`` or ``emu_macro`` folder as a starting point (depending on whether you want to use the low-level or high-level architecture).  You can then make these kinds of changes:
-1. Be able to probe different signals using the ILA: edit ``simctrl.yaml`` in the ``digital_probes`` section.  This will require you to rebuild the emulator starting from step 3 (i.e., ``test_3``, then ``test_4``, then ``test_5``, then ``test_6``).
+1. Be able to probe different signals using the ILA: edit ``simctrl.yaml`` in the ``digital_probes`` section.  This will require you to rebuild the emulator starting from step 3 (i.e., ``test_3``, then ``test_4``).
 2. Add functions to the ARM core firmware: edit ``main.c``.  You'll see that this code consists of the UART interpreter that the Python code on the host computer is interacting with.  You might want to add some higher-level features to the firmware that can be invoked over UART as a method for speeding up emulation.  This requires rebuilding the emulator from step 4.
 3. Add more signals that can be read/written by the ARM core: edit ``simctrl.yaml`` in the ``digital_ctrl_inputs`` or ``digital_ctrl_outputs`` sections.  This requires rebuilding the emulator starting from step 3.  If you want to test out the changes with sanity check simulation (``test_2``), then you'll need to wire up the additional control signals in ``sim_ctrl.sv``.
 
