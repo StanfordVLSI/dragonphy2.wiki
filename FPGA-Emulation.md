@@ -24,7 +24,7 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 7. Change directory to folder that corresponds to the desired emulator architecture:
     * ``tests/fpga_system_tests/emu``: low-level modeling strategy.  Uses the same ``analog_core`` as the real ASIC.  Can achieve 5 Mb/s emulation rate.
     * ``tests/fpga_system_tests/emu_macro``: high-level modeling strategy.  Uses a synthesizable macro-model for ``analog_core``.  Can achieve 80 Mb/s emulation rate.
-8. Build the project configuration for the emulator.  Valid options for ``BOARD_NAME`` include ``ZCU106``, ``ZC706``, ``ZC702``, and ``PYNQ_Z1``.  For ``EMU_CLK_FREQ``, ``20e6`` is recommended for the low-level modeling strategy while ``30e6`` is recommended for the high-level strategy.  The emulation throughput is directly proportional to this value.
+8. Build the project configuration for the emulator.  Valid options for ``BOARD_NAME`` include ``ZCU106``, ``ZC706``, ``ZC702``, and ``PYNQ_Z1``.  For ``EMU_CLK_FREQ``, ``15e6`` is recommended for the low-level modeling strategy while ``30e6`` is recommended for the high-level strategy.  The emulation throughput is directly proportional to this value.
 ```shell
 > pytest -s -k test_1 --board_name BOARD_NAME --emu_clk_freq EMU_CLK_FREQ
 ```
