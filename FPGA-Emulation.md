@@ -3,7 +3,7 @@ This page is about emulating the DragonPHY design on an FPGA.  The first section
 ## Instructions
 
 1. Install Vivado if you haven't already.  (Instructions [here](https://git.io/install_vivado_2020_1))
-2. Switch to the ``zcu106_2`` branch of DragonPHY and make sure it is up-to-date.
+2. Switch to the ``master`` branch of DragonPHY (if you aren't on it already), and make sure it is up-to-date.
 3. Set the environment variable ``TAP_CORE_LOC`` to point to the EDIF **file** (not folder) for the TAP core.  Some information on how to generate that file is in ``experiments/tap_export/README.md``;  it should only be necessary to do that once.  Please be aware of one limitation of this flow: unlike in the real ASIC, the emulator JTAG ID will not match the ``git`` hash.  Instead, it will always be ``0x1DA8C133``.
 ```shell
 > export TAP_CORE_LOC=PATH_TO_TAP_EDIF
